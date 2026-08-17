@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formula Regional – Driver of the Day</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#090b10;color:#fff}
+  header{padding:28px 18px;text-align:center;background:linear-gradient(135deg,#111722,#090b10);border-bottom:2px solid #e10600}
+  .badge{display:inline-block;background:#e10600;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:1px}
+  h1{margin:14px 0 8px;font-size:clamp(28px,8vw,52px)}
+  header p{margin:0;color:#aeb5c2}
+  main{max-width:900px;margin:auto;padding:22px 15px 40px}
+  .notice{background:#121722;border:1px solid #252d3b;border-radius:14px;padding:14px;margin-bottom:18px;color:#cbd2dc}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+  .driver{background:#11151d;border:1px solid #252d3b;border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 25px #0005}
+  .avatar{width:90px;height:90px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e10600,#6d0000);font-size:30px;font-weight:900}
+  .driver h2{font-size:20px;margin:8px 0 4px}
+  .team{font-size:13px;color:#8f98a8;margin-bottom:14px}
+  .votes{font-weight:800;margin-bottom:12px}
+  button{width:100%;border:0;border-radius:11px;padding:13px;background:#e10600;color:#fff;font-weight:900;font-size:15px;cursor:pointer}
+  button:disabled{background:#3b414c;cursor:not-allowed}
+  .leader{margin-top:25px;background:#11151d;border:1px solid #252d3b;border-radius:18px;padding:18px}
+  .bar{height:11px;background:#252b35;border-radius:99px;overflow:hidden;margin-top:8px}
+  .fill{height:100%;background:#e10600;width:0%;transition:width .3s}
+  footer{text-align:center;color:#687181;font-size:12px;padding:10px 20px 30px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">FORMULA REGIONAL</span>
+  <h1>Driver of the Day</h1>
+  <p>Alege pilotul tău favorit.</p>
+</header>
+
+<main>
+  <div class="notice">🗳️ Alege un singur pilot. Rezultatele se actualizează pe dispozitivul tău.</div>
+  <section class="grid" id="drivers"></section>
+
+  <section class="leader">
+    <strong>🏆 Clasament</strong>
+    <div id="ranking"></div>
+  </section>
+</main>
+
+<footer>Formula Regional – Driver of the Day</footer>
+
+<script>
+const drivers = [
+  {name:"The Master", team:"Formula Regional"},
+  {name:"Bengo", team:"Formula Regional"},
+  {name:"Italian Fury", team:"Formula Regional"},
+  {name:"Wheel Crank", team:"Formula Regional"},
+  {name:"Pufigaming", team:"Formula Regional"},
+  {name:"Jexo", team:"Formula Regional"},
+  {name:"Maxim", team:"Formula Regional"},
+  {name:"Nevidont", team:"Formula Regional"},
+  {name:"SVE", team:"Formula Regional"}
+];
+
+let votes = JSON.parse(localStorage.getItem("fr_votes") || "{}");
+let hasVoted = localStorage.getItem("fr_has_voted") === "yes";
+
+function initials(name){
+  return name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
+}
+
+function render(){
+  const total = Object.values(votes).reduce((a,b)=>a+b,0);
+  document.getElementById("drivers").innerHTML = drivers.map((d,i)=>{
+    const n = votes[i] || 0;
+    return `<article class="driver">
+      <div class="avatar">${initials(d.name)}</div>
+      <h2>${d.name}</h2>
+      <div class="team">${d.team}</div>
+      <div class="votes">${n} vot${n===1?"":"uri"}</div>
+      <button onclick="vote(${i})" ${hasVoted?"disabled":""}>
+        ${hasVoted ? "Vot înregistrat" : "Votează"}
+      </button>
+    </article>`;
+  }).join("");
+
+  const sorted = drivers.map((d,i)=>({d,i,n:votes[i]||0}))
+    .sort((a,b)=>b.n-a.n);
+
+  document.getElementById("ranking").innerHTML = sorted.map((x,pos)=>{
+    const pct = total ? (x.n/total*100) : 0;
+    return `<div style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between">
+        <span>${pos+1}. <b>${x.d.name}</b></span><span>${x.n}</span>
+      </div>
+      <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function vote(i){
+  if(hasVoted) return;
+  votes[i] = (votes[i]||0) + 1;
+  hasVoted = true;
+  localStorage.setItem("fr_votes", JSON.stringify(votes));
+  localStorage.setItem("fr_has_voted","yes");
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
